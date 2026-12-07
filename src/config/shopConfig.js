@@ -38,11 +38,10 @@ export const PLAYER = {
   walkSpeed: 3.2,
   runSpeed: 5.0,
   mouseSensitivity: 0.0022,
-  touchSensitivity: 0.0035,
+  touchSensitivity: 0.0042,
   thirdPerson: {
-    distance: 3.2,
-    height: 1.4,
-    lookAtHeight: 1.2,
+    distance: 3.6,
+    lookAtHeight: 0.85, // roughly the trolley handle height
   },
   firstPerson: {
     eyeHeight: 1.6,
