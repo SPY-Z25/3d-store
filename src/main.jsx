@@ -9,7 +9,14 @@ import './styles/ui.css';
 // created. Wait briefly for the Google fonts so those textures use Orbitron and
 // Inter instead of the fallback. A timeout keeps the app usable offline.
 const FONT_WAIT_MS = 1500;
-const FONTS_TO_LOAD = ['700 32px Orbitron', '500 32px Orbitron', '500 32px Inter', '400 32px Inter'];
+const FONTS_TO_LOAD = [
+  '700 32px Orbitron',
+  '500 32px Orbitron',
+  '500 32px Inter',
+  '400 32px Inter',
+  '700 32px "Hind Siliguri"',
+  '500 32px "Hind Siliguri"',
+];
 
 async function waitForFonts() {
   if (!document.fonts || !document.fonts.load) return;
