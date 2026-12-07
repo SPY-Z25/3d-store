@@ -1,4 +1,4 @@
-import { PLAYER, RACKS, RECEPTION, SHOP, STORAGE_SHELVES } from '../config/shopConfig';
+import { PLANTERS, PLAYER, RACKS, RECEPTION, SHOP, STORAGE_SHELVES } from '../config/shopConfig';
 import { doorRuntime } from '../store/worldRuntime';
 import { clamp } from './math';
 
@@ -58,8 +58,7 @@ const STATIC_SOLIDS = [
   ...RACKS.map((rack) => fromSize(rack.id, rack.position, rack.rotationY, rack.size)),
   ...STORAGE_SHELVES.map((unit) => fromSize(unit.id, unit.position, unit.rotationY, unit.size)),
   // Corner planters from ShopInterior.jsx
-  rect('planter-left', -5.8, 7.6, 0.6, 0.6),
-  rect('planter-right', 5.8, 7.6, 0.6, 0.6),
+  ...PLANTERS.map((p) => rect(p.id, p.x, p.z, 0.6, 0.6)),
 ];
 
 // The entrance leaf swings about its hinge, so it is rebuilt from the
