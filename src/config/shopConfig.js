@@ -6,7 +6,7 @@ export const SHOP = {
   // Exterior footprint. Front (entrance) faces +Z.
   exterior: {
     width: 14,
-    depth: 18,
+    depth: 24, // elongated shop: deeper than it is wide (was 18)
     height: 4.6,
     wallThickness: 0.35,
   },
@@ -14,19 +14,19 @@ export const SHOP = {
   interiorBounds: {
     minX: -6.4,
     maxX: 6.4,
-    minZ: -8.4,
-    maxZ: 8.4,
+    minZ: -11.4,
+    maxZ: 11.4,
   },
   // Entrance door sits in the front wall.
   door: {
-    z: 9,
+    z: 12, // half of exterior.depth, so the door stays in the front wall
     width: 2.6,
     height: 3.2,
     openDuration: 0.8, // seconds
   },
   // Entrance spawn point (just inside the door, looking into the shop).
   spawn: {
-    position: [0, 0, 7.2],
+    position: [0, 0, 10.2],
     yaw: Math.PI, // facing -Z
   },
   ceilingHeight: 4.2,
@@ -62,7 +62,7 @@ export const RACKS = [
   {
     id: 'mobile-covers',
     title: 'Mobile Covers',
-    position: [-5.55, 0, -5.5],
+    position: [-5.55, 0, -8.2],
     rotationY: Math.PI / 2,
     size: [3, 2.3, 0.7],
     accent: '#7cf7c6',
@@ -76,7 +76,7 @@ export const RACKS = [
   {
     id: 'chargers-cables',
     title: 'Chargers & Cables',
-    position: [-5.55, 0, -1.5],
+    position: [-5.55, 0, -3.2],
     rotationY: Math.PI / 2,
     size: [3, 2.3, 0.7],
     accent: '#5ec8ff',
@@ -90,7 +90,7 @@ export const RACKS = [
   {
     id: 'earphones-headphones',
     title: 'Earphones & Headphones',
-    position: [5.55, 0, -5.5],
+    position: [5.55, 0, -8.2],
     rotationY: -Math.PI / 2,
     size: [3, 2.3, 0.7],
     accent: '#c9a2ff',
@@ -104,7 +104,7 @@ export const RACKS = [
   {
     id: 'power-banks',
     title: 'Power Banks',
-    position: [5.55, 0, -1.5],
+    position: [5.55, 0, -3.2],
     rotationY: -Math.PI / 2,
     size: [3, 2.3, 0.7],
     accent: '#ffd166',
@@ -118,7 +118,7 @@ export const RACKS = [
   {
     id: 'smart-watches',
     title: 'Smart Watches',
-    position: [5.55, 0, 2.5],
+    position: [5.55, 0, 5.0],
     rotationY: -Math.PI / 2,
     size: [3, 2.3, 0.7],
     accent: '#ff8fab',
@@ -132,7 +132,7 @@ export const RACKS = [
   {
     id: 'speakers',
     title: 'Speakers',
-    position: [0, 0, -7.55],
+    position: [0, 0, -10.9],
     rotationY: 0,
     size: [3.2, 2.3, 0.7],
     accent: '#ff6b6b',
@@ -145,6 +145,12 @@ export const RACKS = [
   },
 ];
 
+// Decorative planters inside the shop. Collision and rendering both read this.
+export const PLANTERS = [
+  { id: 'planter-left', x: -5.8, z: 10.8 },
+  { id: 'planter-right', x: 5.8, z: 10.8 },
+];
+
 // Fixed furniture positions, referenced by ShopInterior and collisions.
 export const RECEPTION = {
   position: [0, 0, 4.2],
@@ -152,6 +158,6 @@ export const RECEPTION = {
 };
 
 export const STORAGE_SHELVES = [
-  { id: 'storage-left', position: [-6.2, 0, 5.6], rotationY: Math.PI / 2, size: [2.4, 2.6, 0.5] },
-  { id: 'storage-right', position: [6.2, 0, 5.6], rotationY: -Math.PI / 2, size: [2.4, 2.6, 0.5] },
+  { id: 'storage-left', position: [-6.2, 0, 8.4], rotationY: Math.PI / 2, size: [2.4, 2.6, 0.5] },
+  { id: 'storage-right', position: [6.2, 0, 8.4], rotationY: -Math.PI / 2, size: [2.4, 2.6, 0.5] },
 ];
