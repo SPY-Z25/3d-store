@@ -1,4 +1,4 @@
-import { RACKS, RECEPTION, SHOP, STORAGE_SHELVES } from '../../config/shopConfig';
+import { PLANTERS, RACKS, RECEPTION, SHOP, STORAGE_SHELVES } from '../../config/shopConfig';
 import { getEmissiveMaterial, getFloorMaterial, getMaterial } from '../../utils/materials';
 import { getPlaneGeometry } from '../../utils/geometry';
 import Block from './Block';
@@ -12,6 +12,8 @@ const INNER_W = SHOP.exterior.width - 2 * SHOP.exterior.wallThickness;
 const INNER_D = SHOP.exterior.depth - 2 * SHOP.exterior.wallThickness;
 const ROOF_Y = SHOP.ceilingHeight;
 const LED_X = [-4.4, -1.5, 1.5, 4.4];
+// Inner face of the back wall, derived from the footprint.
+const BACK_Z = -(SHOP.exterior.depth / 2 - SHOP.exterior.wallThickness);
 
 export default function ShopInterior() {
   const floor = getFloorMaterial();
@@ -50,9 +52,9 @@ export default function ShopInterior() {
       ))}
 
       {/* Back accent wall behind the racks, with a coloured wash line */}
-      <Block min={[-6.35, 0, -8.65]} max={[6.35, ROOF_Y, -8.6]} material="wallAccent" />
+      <Block min={[-6.35, 0, BACK_Z]} max={[6.35, ROOF_Y, BACK_Z + 0.05]} material="wallAccent" />
       <mesh
-        position={[0, 3.95, -8.57]}
+        position={[0, 3.95, BACK_Z + 0.08]}
         geometry={getPlaneGeometry(12, 0.03)}
         material={wash}
       />
@@ -71,8 +73,9 @@ export default function ShopInterior() {
       ))}
 
       {/* Corner plants */}
-      <Planter x={-5.8} z={7.6} />
-      <Planter x={5.8} z={7.6} />
+      {PLANTERS.map((p) => (
+        <Planter key={p.id} x={p.x} z={p.z} />
+      ))}
     </group>
   );
 }

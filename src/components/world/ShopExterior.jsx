@@ -8,14 +8,14 @@ import Signboard from './Signboard';
 
 const { width, depth, height, wallThickness: t } = SHOP.exterior;
 const HW = width / 2; // 7
-const HD = depth / 2; // 9
+const HD = depth / 2; // half the footprint depth
 const DOOR_HALF = SHOP.door.width / 2; // 1.3
 const STOREFRONT_TOP = SHOP.door.height; // 3.2
 const ROOF_Y = SHOP.ceilingHeight; // 4.2
 const FRONT_Z = SHOP.door.z - t / 2; // centre line of the front wall
 const ZF = HD - t; // inner face of the front wall
 const ZB = -HD + t; // inner face of the back wall
-const WIN = { z0: -6, z1: 6, y0: 0.9, y1: 3.4 }; // side-wall window
+const WIN = { z0: -HD * 0.5, z1: HD * 0.5, y0: 0.9, y1: 3.4 }; // side-wall window
 
 // A storefront bay: plinth, top rail, a glass pane and an optional mullion.
 function Storefront({ x0, x1 }) {

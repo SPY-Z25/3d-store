@@ -2,10 +2,10 @@ import useIsMobile from '../../hooks/useIsMobile';
 
 // Interior ceiling lights. Each one is a warm point light.
 const INTERIOR_LIGHTS = [
-  [-3.2, 3.9, -4.5],
-  [3.2, 3.9, -4.5],
-  [-3.2, 3.9, 3.5],
-  [3.2, 3.9, 3.5],
+  [-3.2, 3.9, -6],
+  [3.2, 3.9, -6],
+  [-3.2, 3.9, 6],
+  [3.2, 3.9, 6],
 ];
 
 // One shadow-casting sun for the exterior, a soft fill, and four interior
