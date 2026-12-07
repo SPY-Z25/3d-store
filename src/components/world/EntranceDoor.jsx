@@ -1,17 +1,19 @@
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useShopStore } from '../../store/useShopStore';
-import { SHOP } from '../../config/shopConfig';
-import { getGlassMaterial, getEmissiveMaterial, getMaterial } from '../../utils/materials';
-import { getBoxGeometry } from '../../utils/geometry';
 import { doorRuntime } from '../../store/worldRuntime';
+import { SHOP } from '../../config/shopConfig';
+import { getBoxGeometry } from '../../utils/geometry';
+import { getEmissiveMaterial, getGlassMaterial, getMaterial } from '../../utils/materials';
 
 const DOOR_W = SHOP.door.width;
 const DOOR_H = SHOP.door.height;
-const FRAME = 0.07;
+const FRAME = 0.06;
 const HINGE = [-DOOR_W / 2, 0, SHOP.door.z - SHOP.exterior.wallThickness / 2];
 const OPEN_ANGLE = Math.PI * 0.42; // swings into the shop
 
+// Full-height glass leaf in a brass frame, with a brushed-steel pull bar.
+// The hinge, leaf size and swing angle match the collision solid exactly.
 export default function EntranceDoor() {
   const doorOpen = useShopStore((s) => s.doorOpen);
   const pivotRef = useRef(null);
@@ -19,8 +21,6 @@ export default function EntranceDoor() {
 
   useFrame((_, delta) => {
     const target = doorOpen ? OPEN_ANGLE : 0;
-    // Frame-rate independent easing. The rate is tied to openDuration so the
-    // door settles in roughly that many seconds.
     const k = 1 - Math.exp(-delta * (3 / SHOP.door.openDuration));
     angle.current += (target - angle.current) * k;
     // Publish the live angle so the analytic door solid follows the swing.
@@ -31,66 +31,38 @@ export default function EntranceDoor() {
   });
 
   const glass = getGlassMaterial();
-  const frame = getMaterial('frameMetal');
-  const handle = getMaterial('chrome');
-  const indicator = getEmissiveMaterial('#7cf7c6', 2.2);
+  const brass = getMaterial('brass');
+  const steel = getMaterial('brushedSteel');
+  const glow = getEmissiveMaterial('#d9b26f', 2.4);
 
   return (
     <group position={HINGE}>
-      {/* Static indicator strip above the doorway */}
+      {/* Warm indicator strip above the doorway */}
       <mesh
-        position={[DOOR_W / 2, DOOR_H - 0.04, 0.02]}
+        position={[DOOR_W / 2, DOOR_H + 0.05, 0.02]}
         geometry={getBoxGeometry(DOOR_W - 0.2, 0.025, 0.02)}
-        material={indicator}
+        material={glow}
       />
 
       <group ref={pivotRef}>
         {/* Glass leaf */}
         <mesh
           position={[DOOR_W / 2, DOOR_H / 2, 0]}
-          geometry={getBoxGeometry(DOOR_W - FRAME * 2, DOOR_H - FRAME * 2, 0.04)}
+          geometry={getBoxGeometry(DOOR_W - FRAME * 2, DOOR_H - FRAME * 2, 0.03)}
           material={glass}
           castShadow={false}
           receiveShadow={false}
         />
 
-        {/* Frame rails and stiles */}
-        <mesh
-          position={[DOOR_W / 2, DOOR_H - FRAME / 2, 0]}
-          geometry={getBoxGeometry(DOOR_W, FRAME, 0.09)}
-          material={frame}
-          castShadow
-        />
-        <mesh
-          position={[DOOR_W / 2, FRAME / 2, 0]}
-          geometry={getBoxGeometry(DOOR_W, FRAME, 0.09)}
-          material={frame}
-          castShadow
-        />
-        <mesh
-          position={[FRAME / 2, DOOR_H / 2, 0]}
-          geometry={getBoxGeometry(FRAME, DOOR_H, 0.09)}
-          material={frame}
-          castShadow
-        />
-        <mesh
-          position={[DOOR_W - FRAME / 2, DOOR_H / 2, 0]}
-          geometry={getBoxGeometry(FRAME, DOOR_H, 0.09)}
-          material={frame}
-          castShadow
-        />
+        {/* Brass frame: head, sill and stiles */}
+        <mesh position={[DOOR_W / 2, DOOR_H - FRAME / 2, 0]} geometry={getBoxGeometry(DOOR_W, FRAME, 0.07)} material={brass} castShadow />
+        <mesh position={[DOOR_W / 2, FRAME / 2, 0]} geometry={getBoxGeometry(DOOR_W, FRAME, 0.07)} material={brass} castShadow />
+        <mesh position={[FRAME / 2, DOOR_H / 2, 0]} geometry={getBoxGeometry(FRAME, DOOR_H, 0.07)} material={brass} castShadow />
+        <mesh position={[DOOR_W - FRAME / 2, DOOR_H / 2, 0]} geometry={getBoxGeometry(FRAME, DOOR_H, 0.07)} material={brass} castShadow />
 
-        {/* Pull handles on both faces, near the latch edge */}
-        <mesh
-          position={[DOOR_W - 0.22, 1.6, 0.075]}
-          geometry={getBoxGeometry(0.035, 1.4, 0.035)}
-          material={handle}
-        />
-        <mesh
-          position={[DOOR_W - 0.22, 1.6, -0.075]}
-          geometry={getBoxGeometry(0.035, 1.4, 0.035)}
-          material={handle}
-        />
+        {/* Full-height pull bar on both faces, near the latch edge */}
+        <mesh position={[DOOR_W - 0.2, DOOR_H / 2, 0.06]} geometry={getBoxGeometry(0.03, 2.1, 0.03)} material={steel} />
+        <mesh position={[DOOR_W - 0.2, DOOR_H / 2, -0.06]} geometry={getBoxGeometry(0.03, 2.1, 0.03)} material={steel} />
       </group>
     </group>
   );

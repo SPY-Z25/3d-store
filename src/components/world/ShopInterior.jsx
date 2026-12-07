@@ -1,29 +1,38 @@
-import { PLANTERS, RACKS, RECEPTION, SHOP, STORAGE_SHELVES } from '../../config/shopConfig';
-import { getEmissiveMaterial, getFloorMaterial, getMaterial } from '../../utils/materials';
+import { DECOR_SHELVES, RACKS, SHOP } from '../../config/shopConfig';
+import { getCeilingMaterial, getEmissiveMaterial, getFloorMaterial, getMaterial, getSignMaterial } from '../../utils/materials';
 import { getPlaneGeometry } from '../../utils/geometry';
-import Block from './Block';
 import ProductRack from './ProductRack';
-import ReceptionCounter from './ReceptionCounter';
-import StorageShelves from './StorageShelves';
-import { Planter } from './ShopExterior';
+import WallBrandPanels from './WallBrandPanels';
 
-// Interior dimensions are measured inside the exterior wall thickness.
+// Interior dimensions, measured inside the exterior wall thickness.
 const INNER_W = SHOP.exterior.width - 2 * SHOP.exterior.wallThickness;
 const INNER_D = SHOP.exterior.depth - 2 * SHOP.exterior.wallThickness;
 const ROOF_Y = SHOP.ceilingHeight;
-const LED_X = [-4.4, -1.5, 1.5, 4.4];
-// Inner face of the back wall, derived from the footprint.
+const HALF_W = INNER_W / 2;
 const BACK_Z = -(SHOP.exterior.depth / 2 - SHOP.exterior.wallThickness);
+
+// Flush ceiling light bars, running front to back.
+const LIGHT_BARS_X = [-4.2, -1.4, 1.4, 4.2];
+const LIGHT_LENGTH = INNER_D - 3;
 
 export default function ShopInterior() {
   const floor = getFloorMaterial();
-  const ceiling = getMaterial('ceiling');
-  const led = getEmissiveMaterial('#fff6e8', 3);
-  const wash = getEmissiveMaterial('#7cf7c6', 1.4);
+  const ceiling = getCeilingMaterial();
+  const wall = getMaterial('wallLight');
+  const tube = getEmissiveMaterial('#fff7ea', 3.0);
+  const backSign = getSignMaterial({
+    key: 'back-sign',
+    text: 'মোবাইল গ্যাজেটস',
+    sub: 'স্পেশাল অফার',
+    bg: '#1b4fb3',
+    fg: '#ffe03a',
+    width: 1024,
+    height: 256,
+  });
 
   return (
     <group>
-      {/* Floor */}
+      {/* Wood-plank floor */}
       <mesh
         rotation={[-Math.PI / 2, 0, 0]}
         position={[0, 0.005, 0]}
@@ -32,7 +41,7 @@ export default function ShopInterior() {
         receiveShadow
       />
 
-      {/* Ceiling plane, facing down */}
+      {/* Tile ceiling, facing down */}
       <mesh
         rotation={[Math.PI / 2, 0, 0]}
         position={[0, ROOF_Y - 0.005, 0]}
@@ -40,41 +49,34 @@ export default function ShopInterior() {
         material={ceiling}
       />
 
-      {/* LED ceiling strips */}
-      {LED_X.map((x) => (
+      {/* Flush light bars in the ceiling */}
+      {LIGHT_BARS_X.map((x) => (
         <mesh
-          key={`led-${x}`}
-          position={[x, ROOF_Y - 0.03, 0]}
-          geometry={getPlaneGeometry(0.2, INNER_D - 1.2)}
+          key={`bar-${x}`}
+          position={[x, ROOF_Y - 0.01, 0]}
           rotation={[Math.PI / 2, 0, 0]}
-          material={led}
+          geometry={getPlaneGeometry(0.32, LIGHT_LENGTH)}
+          material={tube}
         />
       ))}
 
-      {/* Back accent wall behind the racks, with a coloured wash line */}
-      <Block min={[-6.35, 0, BACK_Z]} max={[6.35, ROOF_Y, BACK_Z + 0.05]} material="wallAccent" />
-      <mesh
-        position={[0, 3.95, BACK_Z + 0.08]}
-        geometry={getPlaneGeometry(12, 0.03)}
-        material={wash}
-      />
+      {/* Light walls: left, right and back, set just inside the shell */}
+      <mesh position={[-HALF_W + 0.01, ROOF_Y / 2, 0]} rotation={[0, Math.PI / 2, 0]} geometry={getPlaneGeometry(INNER_D, ROOF_Y)} material={wall} />
+      <mesh position={[HALF_W - 0.01, ROOF_Y / 2, 0]} rotation={[0, -Math.PI / 2, 0]} geometry={getPlaneGeometry(INNER_D, ROOF_Y)} material={wall} />
+      <mesh position={[0, ROOF_Y / 2, BACK_Z + 0.01]} geometry={getPlaneGeometry(INNER_W, ROOF_Y)} material={wall} />
 
-      {/* Six product racks, each configured in shopConfig.js */}
+      {/* Wall-mounted sign on the back wall, above the speaker gondola */}
+      <mesh position={[0, 3.3, BACK_Z + 0.03]} geometry={getPlaneGeometry(3.2, 0.8)} material={backSign} />
+
+      {/* Brand boards on both side walls */}
+      <WallBrandPanels />
+
+      {/* Gondolas along both walls and at the back, all solid */}
       {RACKS.map((rack) => (
         <ProductRack key={rack.id} rack={rack} />
       ))}
-
-      {/* Staff counter with feature board */}
-      <ReceptionCounter />
-
-      {/* Storage shelving */}
-      {STORAGE_SHELVES.map((unit) => (
-        <StorageShelves key={unit.id} unit={unit} />
-      ))}
-
-      {/* Corner plants */}
-      {PLANTERS.map((p) => (
-        <Planter key={p.id} x={p.x} z={p.z} />
+      {DECOR_SHELVES.map((unit) => (
+        <ProductRack key={unit.id} rack={unit} />
       ))}
     </group>
   );
