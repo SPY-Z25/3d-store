@@ -1,19 +1,24 @@
 // Central layout and gameplay configuration.
-// Every system (geometry, collisions, interactions) reads from here,
-// so the shop can be re-laid-out by editing one file.
+// Every system (geometry, collisions, interactions) reads from here, so the
+// shop can be re-laid-out by editing one file.
+//
+// Layout: a long mobile-accessories hall. Tall gondola shelving runs along both
+// side walls, a wall-mounted sign closes the back wall, and a wide clear aisle
+// runs from the entrance to the back. There is no reception desk, no island,
+// and no hanging banners.
 
 export const SHOP = {
   // Exterior footprint. Front (entrance) faces +Z.
   exterior: {
     width: 14,
-    depth: 24, // elongated shop: deeper than it is wide (was 18)
+    depth: 24,
     height: 4.6,
     wallThickness: 0.35,
   },
-  // Usable interior area the player may walk in (inside the walls).
+  // Walkable area inside the walls.
   interiorBounds: {
-    minX: -6.4,
-    maxX: 6.4,
+    minX: -5.8,
+    maxX: 5.8,
     minZ: -11.4,
     maxZ: 11.4,
   },
@@ -41,6 +46,7 @@ export const PLAYER = {
   touchSensitivity: 0.0042,
   thirdPerson: {
     distance: 3.2,
+    height: 1.4,
     lookAtHeight: 0.85, // roughly the trolley handle height
   },
   firstPerson: {
@@ -52,20 +58,24 @@ export const INTERACTION = {
   radius: 2.2, // metres from an interactable to show a prompt
 };
 
-// Six product racks. Each rack is a self-contained display unit.
-//   position   : [x, y, z] of rack centre on the floor
-//   rotationY  : radians; 0 = front faces +Z, PI/2 = front faces +X
-//   size       : [width, height, depth] of the rack body
-//   accent     : colour used for the rack's signage and LED strip
-//   products   : placeholder product names shown in the rack panel
+// Gondola geometry. Every unit is 3 m long, 2.7 m tall and 0.6 m deep.
+//   position   : [x, y, z] of the unit's centre on the floor
+//   rotationY  : 0 = front faces +Z, PI/2 = front faces +X, -PI/2 = front faces -X
+//   size       : [width, height, depth]
+//   kind       : which product category the unit stocks (drives the packs shown)
+const UNIT_SIZE = [3, 2.7, 0.6];
+
+// Six product racks. Each one opens a product panel when the player walks up to it.
 export const RACKS = [
   {
     id: 'mobile-covers',
-    title: 'Mobile Covers',
-    position: [-5.55, 0, -8.2],
+    kind: 'mobile-covers',
+    title: 'মোবাইল কভার',
+    position: [-6.35, 0, -8],
     rotationY: Math.PI / 2,
-    size: [3, 2.3, 0.7],
-    accent: '#7cf7c6',
+    size: UNIT_SIZE,
+    accent: '#e53935',
+    interactive: true,
     products: [
       { id: 'cover-01', name: 'Crystal Clear Case', price: 12.99 },
       { id: 'cover-02', name: 'Carbon Fibre Shell', price: 19.99 },
@@ -75,11 +85,13 @@ export const RACKS = [
   },
   {
     id: 'chargers-cables',
-    title: 'Chargers & Cables',
-    position: [-5.55, 0, -3.2],
+    kind: 'chargers-cables',
+    title: 'চার্জার ও ক্যাবল',
+    position: [-6.35, 0, -3],
     rotationY: Math.PI / 2,
-    size: [3, 2.3, 0.7],
-    accent: '#5ec8ff',
+    size: UNIT_SIZE,
+    accent: '#1e88e5',
+    interactive: true,
     products: [
       { id: 'chg-01', name: '30W USB-C Charger', price: 22.99 },
       { id: 'chg-02', name: 'Braided Lightning Cable', price: 9.49 },
@@ -89,11 +101,13 @@ export const RACKS = [
   },
   {
     id: 'earphones-headphones',
-    title: 'Earphones & Headphones',
-    position: [5.55, 0, -8.2],
+    kind: 'earphones-headphones',
+    title: 'ইয়ারফোন ও হেডফোন',
+    position: [6.35, 0, -8],
     rotationY: -Math.PI / 2,
-    size: [3, 2.3, 0.7],
-    accent: '#c9a2ff',
+    size: UNIT_SIZE,
+    accent: '#fbc02d',
+    interactive: true,
     products: [
       { id: 'ear-01', name: 'Wireless Earbuds Pro', price: 59.99 },
       { id: 'ear-02', name: 'Over-Ear ANC Headphones', price: 129.99 },
@@ -103,11 +117,13 @@ export const RACKS = [
   },
   {
     id: 'power-banks',
-    title: 'Power Banks',
-    position: [5.55, 0, -3.2],
+    kind: 'power-banks',
+    title: 'পাওয়ার ব্যাংক',
+    position: [6.35, 0, -3],
     rotationY: -Math.PI / 2,
-    size: [3, 2.3, 0.7],
-    accent: '#ffd166',
+    size: UNIT_SIZE,
+    accent: '#43a047',
+    interactive: true,
     products: [
       { id: 'pb-01', name: '10000mAh Slim Bank', price: 29.99 },
       { id: 'pb-02', name: '20000mAh PD Bank', price: 44.99 },
@@ -117,11 +133,13 @@ export const RACKS = [
   },
   {
     id: 'smart-watches',
-    title: 'Smart Watches',
-    position: [5.55, 0, 5.0],
+    kind: 'smart-watches',
+    title: 'স্মার্ট ওয়াচ',
+    position: [6.35, 0, 2],
     rotationY: -Math.PI / 2,
-    size: [3, 2.3, 0.7],
-    accent: '#ff8fab',
+    size: UNIT_SIZE,
+    accent: '#8e24aa',
+    interactive: true,
     products: [
       { id: 'sw-01', name: 'Fitness Tracker Band', price: 39.99 },
       { id: 'sw-02', name: 'AMOLED Smart Watch', price: 89.99 },
@@ -131,11 +149,13 @@ export const RACKS = [
   },
   {
     id: 'speakers',
-    title: 'Speakers',
-    position: [0, 0, -10.9],
+    kind: 'speakers',
+    title: 'স্পিকার',
+    position: [0, 0, -11.3],
     rotationY: 0,
-    size: [3.2, 2.3, 0.7],
-    accent: '#ff6b6b',
+    size: [3, 2.7, 0.6],
+    accent: '#fb8c00',
+    interactive: true,
     products: [
       { id: 'spk-01', name: 'Portable Bluetooth Speaker', price: 49.99 },
       { id: 'spk-02', name: 'Waterproof Party Speaker', price: 89.99 },
@@ -145,19 +165,26 @@ export const RACKS = [
   },
 ];
 
-// Decorative planters inside the shop. Collision and rendering both read this.
-export const PLANTERS = [
-  { id: 'planter-left', x: -5.8, z: 10.8 },
-  { id: 'planter-right', x: 5.8, z: 10.8 },
+// Decorative gondolas that fill the rest of each wall, like a real store.
+// They are solid, but they do not open a panel.
+export const DECOR_SHELVES = [
+  { id: 'decor-left-2', kind: 'earphones-headphones', title: 'নতুন আগমন', position: [-6.35, 0, 2], rotationY: Math.PI / 2, size: UNIT_SIZE, accent: '#00acc1', interactive: false },
+  { id: 'decor-left-7', kind: 'power-banks', title: 'বেস্ট অফার', position: [-6.35, 0, 7], rotationY: Math.PI / 2, size: UNIT_SIZE, accent: '#ffb300', interactive: false },
+  { id: 'decor-right-7', kind: 'smart-watches', title: 'বিগ সেল', position: [6.35, 0, 7], rotationY: -Math.PI / 2, size: UNIT_SIZE, accent: '#d81b60', interactive: false },
+  { id: 'decor-back-left', kind: 'mobile-covers', title: 'কভার', position: [-4.6, 0, -11.3], rotationY: 0, size: UNIT_SIZE, accent: '#3949ab', interactive: false },
+  { id: 'decor-back-right', kind: 'chargers-cables', title: 'চার্জার', position: [4.6, 0, -11.3], rotationY: 0, size: UNIT_SIZE, accent: '#00897b', interactive: false },
 ];
 
-// Fixed furniture positions, referenced by ShopInterior and collisions.
-export const RECEPTION = {
-  position: [0, 0, 4.2],
-  size: [4.2, 1.1, 1.3],
-};
-
-export const STORAGE_SHELVES = [
-  { id: 'storage-left', position: [-6.2, 0, 8.4], rotationY: Math.PI / 2, size: [2.4, 2.6, 0.5] },
-  { id: 'storage-right', position: [6.2, 0, 8.4], rotationY: -Math.PI / 2, size: [2.4, 2.6, 0.5] },
+// Wall-mounted brand panels above the gondolas on both side walls.
+//   side : -1 = left wall, 1 = right wall
+//   z    : position along the shop, centred over a gondola
+export const BRAND_PANELS = [
+  { id: 'brand-l1', side: -1, z: -8, text: 'NOVA', bg: '#ffffff', fg: '#1b1b1b' },
+  { id: 'brand-l2', side: -1, z: -3, text: 'ZENO', bg: '#111111', fg: '#f5f5f5' },
+  { id: 'brand-l3', side: -1, z: 2, text: 'PULSE', bg: '#ffb300', fg: '#1b1b1b' },
+  { id: 'brand-l4', side: -1, z: 7, text: 'AURA', bg: '#e8f5e9', fg: '#1b5e20' },
+  { id: 'brand-r1', side: 1, z: -8, text: 'ORBIT', bg: '#ff6d00', fg: '#ffffff' },
+  { id: 'brand-r2', side: 1, z: -3, text: 'VOLT', bg: '#fdd835', fg: '#1b1b1b' },
+  { id: 'brand-r3', side: 1, z: 2, text: 'SONIC', bg: '#1ec8c8', fg: '#0b1b1b' },
+  { id: 'brand-r4', side: 1, z: 7, text: 'FLUX', bg: '#2f5bd1', fg: '#ffffff' },
 ];
