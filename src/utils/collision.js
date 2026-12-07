@@ -1,4 +1,4 @@
-import { PLANTERS, PLAYER, RACKS, RECEPTION, SHOP, STORAGE_SHELVES } from '../config/shopConfig';
+import { DECOR_SHELVES, PLAYER, RACKS, SHOP } from '../config/shopConfig';
 import { doorRuntime } from '../store/worldRuntime';
 import { clamp } from './math';
 
@@ -35,30 +35,16 @@ function fromSize(id, position, rotationY, size) {
 
 // Static solids mirror the Part 2 geometry: shell walls, storefront glass,
 // reception counter and board, racks, storage shelves and planters.
+// Static solids: shell walls, storefront, every gondola (interactive and decor).
+// Gondolas are solid, so the player can walk the aisles but not through shelving.
 const STATIC_SOLIDS = [
   rect('wall-back', 0, -HD + T / 2, HW, T / 2),
   rect('wall-left', -HW + T / 2, 0, T / 2, HD - T),
   rect('wall-right', HW - T / 2, 0, T / 2, HD - T),
   rect('front-left', (-HW - DOOR_HALF) / 2, DOOR_Z, (HW - DOOR_HALF) / 2, T / 2),
   rect('front-right', (HW + DOOR_HALF) / 2, DOOR_Z, (HW - DOOR_HALF) / 2, T / 2),
-  rect(
-    'reception-counter',
-    RECEPTION.position[0],
-    RECEPTION.position[2],
-    RECEPTION.size[0] / 2,
-    RECEPTION.size[2] / 2
-  ),
-  rect(
-    'reception-board',
-    RECEPTION.position[0],
-    RECEPTION.position[2] - RECEPTION.size[2] / 2 - 0.6,
-    2.8,
-    0.06
-  ),
   ...RACKS.map((rack) => fromSize(rack.id, rack.position, rack.rotationY, rack.size)),
-  ...STORAGE_SHELVES.map((unit) => fromSize(unit.id, unit.position, unit.rotationY, unit.size)),
-  // Corner planters from ShopInterior.jsx
-  ...PLANTERS.map((p) => rect(p.id, p.x, p.z, 0.6, 0.6)),
+  ...DECOR_SHELVES.map((unit) => fromSize(unit.id, unit.position, unit.rotationY, unit.size)),
 ];
 
 // The entrance leaf swings about its hinge, so it is rebuilt from the
