@@ -18,3 +18,7 @@ export function dampFactor(rate, dt) {
 export function wrapAngle(angle) {
   return Math.atan2(Math.sin(angle), Math.cos(angle));
 }
+// Interpolates between two angles along the shortest arc.
+export function lerpAngle(from, to, t) {
+  return from + wrapAngle(to - from) * t;
+}
