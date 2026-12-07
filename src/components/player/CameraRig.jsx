@@ -12,12 +12,18 @@ import useIsMobile from '../../hooks/useIsMobile';
 const INTRO_POS = new THREE.Vector3(0, 2.6, 20);
 const INTRO_LOOK = new THREE.Vector3(0, 1.8, 8.5);
 
-const WALL_MARGIN = 0.3; // how far third-person camera keeps from solids
-const MIN_CAMERA_Y = 0.35;
+const WALL_MARGIN = 0.35; // keep the third-person camera this far from solids
+const MIN_CAMERA_Y = 0.45;
 const TRANSITION_TIME = 0.9; // seconds of blended movement after a mode change
 
-// Drives the single camera. Each frame it computes the target pose for the
-// current mode, then moves the real camera toward it. Mode changes therefore
+// Follow strength. Higher values track the player more tightly.
+const FOLLOW_RATE = 14;
+// Pulling in from a wall should be quick. Easing back out should be slower.
+const COLLIDE_IN_RATE = 22;
+const COLLIDE_OUT_RATE = 4;
+
+// Drives the single camera. In third person it orbits the trolley using the
+// drag heading and pitch, which gives the Free Fire-style feel. Mode changes
 // glide, and entering the shop is a smooth move from the street inside.
 export default function CameraRig() {
   const { camera } = useThree();
@@ -28,6 +34,7 @@ export default function CameraRig() {
   const lookCurrent = useRef(INTRO_LOOK.clone());
   const lastMode = useRef('intro');
   const transitionT = useRef(TRANSITION_TIME);
+  const orbitDist = useRef(PLAYER.thirdPerson.distance);
 
   // Wider field of view on phones, which have narrow screens.
   useEffect(() => {
@@ -64,22 +71,33 @@ export default function CameraRig() {
       targetPos.current.set(rt.x, eyeY, rt.z);
       targetLook.current.set(rt.x + dirX, eyeY + sp, rt.z + dirZ);
       rate = 0; // steady-state first person is instant, so look has no lag
+      orbitDist.current = PLAYER.thirdPerson.distance;
     } else {
-      // Third person: orbit the pivot above the player. Pitch raises or lowers
-      // the camera, and walls pull it in so it never clips through.
-      const dist = PLAYER.thirdPerson.distance;
+      // Third person: orbit the trolley. Heading and pitch come straight from
+      // the drag input, so the camera responds instantly to the finger.
+      const maxDist = PLAYER.thirdPerson.distance;
       const pivotY = PLAYER.thirdPerson.lookAtHeight;
       const cp = Math.cos(rt.pitch);
       const sp = Math.sin(rt.pitch);
-      const backX = -Math.sin(rt.yaw) * cp * dist;
-      const backZ = -Math.cos(rt.yaw) * cp * dist;
+      const backX = -Math.sin(rt.yaw) * cp * maxDist;
+      const backZ = -Math.cos(rt.yaw) * cp * maxDist;
 
+      // Walls pull the orbit distance in. It recovers slowly, so the camera
+      // doesn't bounce when it passes a corner.
       const free = occludeCamera(rt.x, rt.z, rt.x + backX, rt.z + backZ, WALL_MARGIN);
-      const camY = Math.max(MIN_CAMERA_Y, pivotY + sp * dist);
+      const freeDist = Math.hypot(free.x - rt.x, free.z - rt.z) / Math.max(cp, 1e-3);
+      const wanted = Math.max(0.5, Math.min(maxDist, freeDist));
+      const dRate = wanted < orbitDist.current ? COLLIDE_IN_RATE : COLLIDE_OUT_RATE;
+      orbitDist.current += (wanted - orbitDist.current) * dampFactor(dRate, step);
 
-      targetPos.current.set(free.x, camY, free.z);
+      const d = orbitDist.current;
+      const camX = rt.x - Math.sin(rt.yaw) * cp * d;
+      const camZ = rt.z - Math.cos(rt.yaw) * cp * d;
+      const camY = Math.max(MIN_CAMERA_Y, pivotY + sp * d);
+
+      targetPos.current.set(camX, camY, camZ);
       targetLook.current.set(rt.x, pivotY, rt.z);
-      rate = 18;
+      rate = FOLLOW_RATE;
     }
 
     // During a transition, smooth with a fixed rate. At steady state, first

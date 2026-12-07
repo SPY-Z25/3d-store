@@ -5,15 +5,20 @@ import { useShopStore } from '../../store/useShopStore';
 import { inputState, resetLookDelta } from '../../store/inputState';
 import { playerRuntime } from '../../store/worldRuntime';
 import { moveWithCollision } from '../../utils/collision';
-import { getColorMaterial } from '../../utils/materials';
-import { getCylinderGeometry, getSphereGeometry } from '../../utils/geometry';
-import { clamp, wrapAngle } from '../../utils/math';
+import { clamp, dampFactor, lerpAngle, wrapAngle } from '../../utils/math';
+import ShoppingTrolley from './ShoppingTrolley';
 
-const MIN_PITCH = -0.6;
-const MAX_PITCH = 1.1;
+// Pitch limits shared by both cameras. Negative pitch lowers the third-person
+// camera toward the trolley, and positive pitch lifts it above.
+const MIN_PITCH = -0.15;
+const MAX_PITCH = 1.0;
 
-// Owns the player's position, heading and walking. The avatar mesh is only
-// visible in third person.
+// How quickly the trolley turns to face its direction of travel (per second).
+const BODY_TURN_RATE = 10;
+
+// Owns position, camera heading and walking. Drag input changes the heading
+// (the camera orbits the player, as in Free Fire). Joystick input is relative
+// to that heading, and the trolley turns to face where it is going.
 export default function Player() {
   const groupRef = useRef(null);
   const hasEnteredShop = useShopStore((s) => s.hasEnteredShop);
@@ -31,17 +36,18 @@ export default function Player() {
     const state = useShopStore.getState();
     const rt = playerRuntime;
 
-    // 1. Look: consume the accumulated delta from InputBindings.
+    // 1. Camera heading: consume the drag delta from InputBindings.
     if (inputState.look.x !== 0 || inputState.look.y !== 0) {
       rt.yaw = wrapAngle(rt.yaw - inputState.look.x);
       rt.pitch = clamp(rt.pitch - inputState.look.y, MIN_PITCH, MAX_PITCH);
       resetLookDelta();
     }
 
-    // 2. Movement: keyboard and joystick are combined into one analog vector.
+    // 2. Movement, relative to the camera heading.
     const canMove = state.hasEnteredShop && !state.activeRackId;
     rt.moving = false;
     rt.running = false;
+    rt.speed = 0;
 
     if (canMove) {
       const k = inputState.keys;
@@ -66,7 +72,7 @@ export default function Player() {
       }
 
       if (magnitude > 0) {
-        // Basis vectors on the floor plane for the current heading.
+        // Camera-relative basis on the floor plane.
         const fx = Math.sin(rt.yaw);
         const fz = Math.cos(rt.yaw);
         const rx = -fz;
@@ -78,36 +84,27 @@ export default function Player() {
         const speed = (k.run ? PLAYER.runSpeed : PLAYER.walkSpeed) * magnitude;
         moveWithCollision(rt, wx * speed * step, wz * speed * step, state.doorOpen);
 
+        // Turn the trolley toward the direction of travel.
+        const targetBody = Math.atan2(wx, wz);
+        rt.bodyYaw = lerpAngle(rt.bodyYaw, targetBody, dampFactor(BODY_TURN_RATE, step));
+
         rt.moving = true;
         rt.running = k.run && magnitude > 0.5;
+        rt.speed = speed * magnitude;
       }
     }
 
-    // 3. Avatar: follows the player, visible only in third person.
+    // 3. Trolley transform: follows the player, visible only in third person.
     if (groupRef.current) {
       groupRef.current.position.set(rt.x, 0, rt.z);
-      groupRef.current.rotation.y = rt.yaw;
+      groupRef.current.rotation.y = rt.bodyYaw;
       groupRef.current.visible = state.hasEnteredShop && state.cameraMode === 'third';
     }
   });
 
-  const body = getColorMaterial('#2b3346', 0.6, 0.1);
-  const skin = getColorMaterial('#e9d5c0', 0.7, 0);
-
   return (
     <group ref={groupRef} visible={false}>
-      <mesh
-        position={[0, 0.55, 0]}
-        geometry={getCylinderGeometry(0.22, 0.26, 1.0, 14)}
-        material={body}
-        castShadow
-      />
-      <mesh
-        position={[0, 1.36, 0]}
-        geometry={getSphereGeometry(0.17, 14)}
-        material={skin}
-        castShadow
-      />
+      <ShoppingTrolley />
     </group>
   );
 }
