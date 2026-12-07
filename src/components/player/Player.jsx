@@ -16,9 +16,13 @@ const MAX_PITCH = 1.0;
 // How quickly the trolley turns to face its direction of travel (per second).
 const BODY_TURN_RATE = 10;
 
-// Owns position, camera heading and walking. Drag input changes the heading
-// (the camera orbits the player, as in Free Fire). Joystick input is relative
-// to that heading, and the trolley turns to face where it is going.
+// Pushing the joystick this far (0..1) starts a sprint, like full-tilt running
+// in Free Fire. Keyboard users sprint with Shift instead.
+const SPRINT_THRESHOLD = 0.85;
+
+// Owns position, camera heading and movement. Drag input rotates the camera
+// heading. Joystick input is relative to that heading, and the trolley turns
+// to face where it is going.
 export default function Player() {
   const groupRef = useRef(null);
   const hasEnteredShop = useShopStore((s) => s.hasEnteredShop);
@@ -36,7 +40,7 @@ export default function Player() {
     const state = useShopStore.getState();
     const rt = playerRuntime;
 
-    // 1. Camera heading: consume the drag delta from InputBindings.
+    // 1. Camera heading and pitch: consume the drag delta from InputBindings.
     if (inputState.look.x !== 0 || inputState.look.y !== 0) {
       rt.yaw = wrapAngle(rt.yaw - inputState.look.x);
       rt.pitch = clamp(rt.pitch - inputState.look.y, MIN_PITCH, MAX_PITCH);
@@ -81,16 +85,24 @@ export default function Player() {
         const wx = fx * iy + rx * ix;
         const wz = fz * iy + rz * ix;
 
-        const speed = (k.run ? PLAYER.runSpeed : PLAYER.walkSpeed) * magnitude;
+        const sprinting = k.run || magnitude >= SPRINT_THRESHOLD;
+        const top = sprinting ? PLAYER.runSpeed : PLAYER.walkSpeed;
+        const speed = top * magnitude;
+
+        const startX = rt.x;
+        const startZ = rt.z;
         moveWithCollision(rt, wx * speed * step, wz * speed * step, state.doorOpen);
+
+        // Speed measured after collisions, so the wheels stop when the trolley
+        // is blocked by a wall or rack.
+        rt.speed = Math.hypot(rt.x - startX, rt.z - startZ) / step;
 
         // Turn the trolley toward the direction of travel.
         const targetBody = Math.atan2(wx, wz);
         rt.bodyYaw = lerpAngle(rt.bodyYaw, targetBody, dampFactor(BODY_TURN_RATE, step));
 
         rt.moving = true;
-        rt.running = k.run && magnitude > 0.5;
-        rt.speed = speed * magnitude;
+        rt.running = sprinting;
       }
     }
 

@@ -1,7 +1,8 @@
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
+import * as THREE from 'three';
 import { playerRuntime } from '../../store/worldRuntime';
-import { getBoxGeometry, getCylinderGeometry } from '../../utils/geometry';
+import { getBoxGeometry, getCylinderGeometry, getPlaneGeometry } from '../../utils/geometry';
 import { getColorMaterial, getMaterial } from '../../utils/materials';
 
 // Procedural shopping trolley. Its front faces +Z, so the player's body rotation
@@ -39,6 +40,30 @@ const wheelGeometry = getCylinderGeometry(WHEEL_RADIUS, WHEEL_RADIUS, 0.03, 12);
 const legGeometry = getCylinderGeometry(0.013, 0.013, 0.28, 8);
 const postGeometry = getCylinderGeometry(0.013, 0.013, WALL_H + 0.02, 8);
 
+// Soft contact shadow under the trolley. A radial gradient on a plane is far
+// cheaper than a real shadow, and it stops the trolley looking like it floats.
+let blobMaterial = null;
+function getBlobMaterial() {
+  if (blobMaterial) return blobMaterial;
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  grad.addColorStop(0, 'rgba(0, 0, 0, 0.6)');
+  grad.addColorStop(0.55, 'rgba(0, 0, 0, 0.3)');
+  grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+  blobMaterial = new THREE.MeshBasicMaterial({
+    map: new THREE.CanvasTexture(canvas),
+    transparent: true,
+    depthWrite: false,
+  });
+  return blobMaterial;
+}
+
 export default function ShoppingTrolley() {
   const wheelSpin = useRef([]);
   const spin = useRef(0);
@@ -53,6 +78,9 @@ export default function ShoppingTrolley() {
 
   return (
     <group>
+      {/* Contact shadow */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.003, 0.03]} geometry={getPlaneGeometry(0.8, 1.05)} material={getBlobMaterial()} renderOrder={1} />
+
       {/* Basket floor */}
       <mesh position={[0, 0.36, BASKET_Z]} geometry={getBoxGeometry(HALF_W * 2, 0.02, HALF_L * 2)} material={BASKET_FLOOR} castShadow receiveShadow />
 

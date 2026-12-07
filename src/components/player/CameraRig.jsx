@@ -12,22 +12,26 @@ import useIsMobile from '../../hooks/useIsMobile';
 const INTRO_POS = new THREE.Vector3(0, 2.6, 20);
 const INTRO_LOOK = new THREE.Vector3(0, 1.8, 8.5);
 
-const WALL_MARGIN = 0.35; // keep the third-person camera this far from solids
+const SHOULDER = 0.42; // over-the-shoulder offset to the right (m), Free Fire style
+const LOOK_AHEAD = 2.0; // aim point in front of the trolley (m)
+const WALL_MARGIN = 0.45; // keep the camera this far from solids
 const MIN_CAMERA_Y = 0.45;
 const TRANSITION_TIME = 0.9; // seconds of blended movement after a mode change
 
-// Follow strength. Higher values track the player more tightly.
-const FOLLOW_RATE = 14;
-// Pulling in from a wall should be quick. Easing back out should be slower.
-const COLLIDE_IN_RATE = 22;
-const COLLIDE_OUT_RATE = 4;
+const FOLLOW_RATE = 14; // how tightly the camera tracks the trolley
+const COLLIDE_IN_RATE = 22; // pulling in from a wall should be quick
+const COLLIDE_OUT_RATE = 4; // easing back out should be slow, so it does not bounce
 
-// Drives the single camera. In third person it orbits the trolley using the
-// drag heading and pitch, which gives the Free Fire-style feel. Mode changes
+const FOV_SPRINT_KICK = 7; // extra degrees while sprinting, for a sense of speed
+const FOV_RATE = 5;
+
+// Drives the single camera. In third person it sits over the trolley's right
+// shoulder and aims ahead of it, using the drag heading and pitch. Mode changes
 // glide, and entering the shop is a smooth move from the street inside.
 export default function CameraRig() {
   const { camera } = useThree();
   const isMobile = useIsMobile();
+  const baseFov = isMobile ? 64 : 55;
 
   const targetPos = useRef(new THREE.Vector3());
   const targetLook = useRef(new THREE.Vector3());
@@ -35,12 +39,13 @@ export default function CameraRig() {
   const lastMode = useRef('intro');
   const transitionT = useRef(TRANSITION_TIME);
   const orbitDist = useRef(PLAYER.thirdPerson.distance);
+  const fov = useRef(baseFov);
 
-  // Wider field of view on phones, which have narrow screens.
   useEffect(() => {
-    camera.fov = isMobile ? 64 : 55;
+    fov.current = baseFov;
+    camera.fov = baseFov;
     camera.updateProjectionMatrix();
-  }, [camera, isMobile]);
+  }, [camera, baseFov]);
 
   useFrame((_, dt) => {
     const step = Math.min(dt, 1 / 30);
@@ -79,25 +84,44 @@ export default function CameraRig() {
       const pivotY = PLAYER.thirdPerson.lookAtHeight;
       const cp = Math.cos(rt.pitch);
       const sp = Math.sin(rt.pitch);
-      const backX = -Math.sin(rt.yaw) * cp * maxDist;
-      const backZ = -Math.cos(rt.yaw) * cp * maxDist;
+      const fx = Math.sin(rt.yaw);
+      const fz = Math.cos(rt.yaw);
+      const rx = -fz; // right-hand vector on the floor plane
+      const rz = fx;
 
       // Walls pull the orbit distance in. It recovers slowly, so the camera
-      // doesn't bounce when it passes a corner.
+      // does not bounce when it passes a corner.
+      const backX = -fx * cp * maxDist;
+      const backZ = -fz * cp * maxDist;
       const free = occludeCamera(rt.x, rt.z, rt.x + backX, rt.z + backZ, WALL_MARGIN);
       const freeDist = Math.hypot(free.x - rt.x, free.z - rt.z) / Math.max(cp, 1e-3);
-      const wanted = Math.max(0.5, Math.min(maxDist, freeDist));
+      const wanted = Math.max(0.6, Math.min(maxDist, freeDist));
       const dRate = wanted < orbitDist.current ? COLLIDE_IN_RATE : COLLIDE_OUT_RATE;
       orbitDist.current += (wanted - orbitDist.current) * dampFactor(dRate, step);
 
       const d = orbitDist.current;
-      const camX = rt.x - Math.sin(rt.yaw) * cp * d;
-      const camZ = rt.z - Math.cos(rt.yaw) * cp * d;
+      const camX = rt.x - fx * cp * d + rx * SHOULDER;
+      const camZ = rt.z - fz * cp * d + rz * SHOULDER;
       const camY = Math.max(MIN_CAMERA_Y, pivotY + sp * d);
 
+      // Aim ahead along the same heading, with the same shoulder offset, so the
+      // view stays parallel to the walk direction instead of toeing in.
       targetPos.current.set(camX, camY, camZ);
-      targetLook.current.set(rt.x, pivotY, rt.z);
+      targetLook.current.set(
+        rt.x + fx * cp * LOOK_AHEAD + rx * SHOULDER,
+        pivotY - sp * LOOK_AHEAD,
+        rt.z + fz * cp * LOOK_AHEAD + rz * SHOULDER
+      );
       rate = FOLLOW_RATE;
+    }
+
+    // Sprint widens the view slightly in third person. Eased, so it never snaps.
+    const wantFov =
+      baseFov + (mode === 'third' && rt.running ? FOV_SPRINT_KICK : 0);
+    fov.current += (wantFov - fov.current) * dampFactor(FOV_RATE, step);
+    if (Math.abs(camera.fov - fov.current) > 0.01) {
+      camera.fov = fov.current;
+      camera.updateProjectionMatrix();
     }
 
     // During a transition, smooth with a fixed rate. At steady state, first
