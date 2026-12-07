@@ -1,0 +1,50 @@
+virtual-mobile-store/
+├── index.html
+├── package.json
+├── vite.config.js
+├── public/
+│   └── favicon.svg                      (Part 4)
+└── src/
+    ├── main.jsx
+    ├── App.jsx
+    ├── styles/
+    │   └── global.css
+    ├── config/
+    │   └── shopConfig.js
+    ├── store/
+    │   ├── useShopStore.js
+    │   └── inputState.js
+    ├── utils/
+    │   ├── geometry.js                  (Part 2)
+    │   ├── materials.js                 (Part 2)
+    │   └── math.js                      (Part 3)
+    ├── components/
+    │   ├── world/
+    │   │   ├── GameWorld.jsx            (Part 2)
+    │   │   ├── Lighting.jsx             (Part 2)
+    │   │   ├── ShopExterior.jsx         (Part 2)
+    │   │   ├── ShopInterior.jsx         (Part 2)
+    │   │   ├── EntranceDoor.jsx         (Part 2)
+    │   │   ├── Signboard.jsx            (Part 2)
+    │   │   ├── ProductRack.jsx          (Part 2)
+    │   │   ├── ReceptionCounter.jsx     (Part 2)
+    │   │   ├── StorageShelves.jsx       (Part 2)
+    │   │   └── PlaceholderProduct.jsx   (Part 2)
+    │   ├── player/
+    │   │   ├── Player.jsx               (Part 3)
+    │   │   ├── CameraRig.jsx            (Part 3)
+    │   │   └── Collisions.jsx           (Part 3)
+    │   ├── interaction/
+    │   │   └── InteractionSystem.jsx    (Part 3)
+    │   └── ui/
+    │       ├── LoadingScreen.jsx        (Part 4)
+    │       ├── EnterScreen.jsx          (Part 4)
+    │       ├── HUD.jsx                  (Part 4)
+    │       ├── VirtualJoystick.jsx      (Part 4)
+    │       ├── InteractButton.jsx       (Part 4)
+    │       ├── CameraButton.jsx         (Part 4)
+    │       ├── FullscreenButton.jsx     (Part 4)
+    │       └── RackPanel.jsx            (Part 4)
+    └── hooks/
+        ├── useIsMobile.js               (Part 3)
+        └── useFullscreen.js             (Part 4)
