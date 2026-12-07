@@ -3,6 +3,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Physics } from '@react-three/rapier';
 import { AdaptiveDpr, PerformanceMonitor } from '@react-three/drei';
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { useShopStore } from '../../store/useShopStore';
 import useIsMobile from '../../hooks/useIsMobile';
 import Lighting from './Lighting';
@@ -28,10 +29,16 @@ export default function GameWorld() {
       dpr={isMobile ? [1, 1.25] : [1, 1.5]}
       camera={{ position: [0, 2.6, 20], fov: 55, near: 0.05, far: 200 }}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
-      onCreated={({ gl }) => {
+      onCreated={({ gl, scene }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
-        gl.toneMappingExposure = 1.05;
+        gl.toneMappingExposure = 1.1;
         gl.shadowMap.type = THREE.PCFSoftShadowMap;
+
+        // Procedural studio environment. It gives glass, chrome and glossy
+        // floors believable reflections, with no HDR download needed.
+        const pmrem = new THREE.PMREMGenerator(gl);
+        scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+        pmrem.dispose();
       }}
     >
       <color attach="background" args={['#07080c']} />
