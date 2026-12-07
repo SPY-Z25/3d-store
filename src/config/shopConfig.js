@@ -34,13 +34,13 @@ export const SHOP = {
 
 export const PLAYER = {
   height: 1.7,
-  radius: 0.35,
+  radius: 0.4, // matches the trolley footprint so its front never clips a rack
   walkSpeed: 3.2,
   runSpeed: 5.0,
   mouseSensitivity: 0.0022,
   touchSensitivity: 0.0042,
   thirdPerson: {
-    distance: 3.6,
+    distance: 3.2,
     lookAtHeight: 0.85, // roughly the trolley handle height
   },
   firstPerson: {
